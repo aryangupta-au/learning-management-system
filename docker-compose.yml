@@ -1,0 +1,38 @@
+# Local development stack: API + PostgreSQL.
+# The demo API currently runs on its in-memory store with synthetic seed
+# data; PostgreSQL is provided for the schema in db/ and the future
+# repository layer. Replace every placeholder value before real use.
+services:
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      TOKEN_SECRET: "replace-with-a-long-random-value"
+      DATABASE_URL: "postgres://lms_user:replace-me@db:5432/learning_management_system"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: learning_management_system
+      POSTGRES_USER: lms_user
+      POSTGRES_PASSWORD: "replace-me"
+    ports:
+      - "5432:5432"
+    volumes:
+      - lms_postgres_data:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lms_user -d learning_management_system"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  lms_postgres_data:

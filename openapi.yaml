@@ -1,0 +1,533 @@
+openapi: 3.0.3
+info:
+  title: Learning Management System API
+  version: 1.0.0
+  description: |
+    REST API for courses, enrolments, lesson progress, quizzes, assignments,
+    certificates, discussion, notifications and admin analytics.
+    Roles: student, instructor, admin. Authenticate with a Bearer token
+    returned by POST /api/auth/login.
+  contact:
+    name: Aryan Gupta
+servers:
+  - url: http://localhost:3000
+    description: Local development
+tags:
+  - name: Auth
+  - name: Courses
+  - name: Learning
+  - name: Assessment
+  - name: Admin
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      tags: [Auth]
+      summary: Health check
+      security: []
+      responses:
+        '200': { description: Service is running }
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a student or instructor account (admin self-signup is blocked)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string, example: Jamie Example }
+                email: { type: string, format: email, example: jamie@example.edu.au }
+                password: { type: string, format: password, description: At least 10 characters with upper-case, lower-case and a digit }
+                role: { type: string, enum: [student, instructor], default: student }
+      responses:
+        '201': { description: Account created }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { description: Email already registered }
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in and receive a Bearer token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+      responses:
+        '200': { description: Token and public user profile }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Current authenticated user
+      responses:
+        '200': { description: Public user profile }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/auth/change-password:
+    post:
+      tags: [Auth]
+      summary: Change your password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string, format: password }
+                newPassword: { type: string, format: password }
+      responses:
+        '200': { description: Password changed }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/courses:
+    get:
+      tags: [Courses]
+      summary: List published courses (search, category, level, pagination)
+      security: []
+      parameters:
+        - { name: search, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: level, in: query, schema: { type: string, enum: [beginner, intermediate, advanced, all-levels] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20, maximum: 100 } }
+      responses:
+        '200': { description: Paginated course list }
+    post:
+      tags: [Courses]
+      summary: Create a draft course (instructor or admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CourseInput' }
+      responses:
+        '201': { description: Draft course created }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/courses/{courseId}:
+    parameters:
+      - { name: courseId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Courses]
+      summary: Get one course
+      security: []
+      responses:
+        '200': { description: Course }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Courses]
+      summary: Update a course (owning instructor or admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CourseInput' }
+      responses:
+        '200': { description: Updated course }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/courses/{courseId}/status:
+    parameters:
+      - { name: courseId, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [Courses]
+      summary: Publish, archive or return a course to draft (publishing requires at least one lesson)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [draft, published, archived] }
+      responses:
+        '200': { description: Updated course }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /api/courses/{courseId}/structure:
+    parameters:
+      - { name: courseId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Courses]
+      summary: Modules and lessons in teaching order, with totals
+      security: []
+      responses:
+        '200': { description: Course structure }
+  /api/courses/{courseId}/modules:
+    parameters:
+      - { name: courseId, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [Courses]
+      summary: Add a module (owning instructor or admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string }
+                position: { type: integer }
+      responses:
+        '201': { description: Module created }
+  /api/courses/{courseId}/modules/{moduleId}/lessons:
+    parameters:
+      - { name: courseId, in: path, required: true, schema: { type: string } }
+      - { name: moduleId, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [Courses]
+      summary: Add a lesson to a module (owning instructor or admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string }
+                content: { type: string }
+                durationMinutes: { type: integer, minimum: 0 }
+                position: { type: integer }
+                isPreview: { type: boolean }
+      responses:
+        '201': { description: Lesson created }
+  /api/courses/{courseId}/enrol:
+    parameters:
+      - { name: courseId, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [Learning]
+      summary: Enrol the current student in a published course
+      responses:
+        '201': { description: Enrolment created }
+        '409': { description: Already enrolled }
+  /api/courses/{courseId}/withdraw:
+    parameters:
+      - { name: courseId, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [Learning]
+      summary: Withdraw from a course
+      responses:
+        '200': { description: Withdrawn enrolment }
+  /api/me/enrolments:
+    get:
+      tags: [Learning]
+      summary: My enrolments with course details
+      responses:
+        '200': { description: Enrolment list }
+  /api/lessons/{lessonId}/complete:
+    parameters:
+      - { name: lessonId, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [Learning]
+      summary: Mark a lesson complete and return updated course progress
+      responses:
+        '200': { description: Progress record and summary }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/me/courses/{courseId}/progress:
+    parameters:
+      - { name: courseId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Learning]
+      summary: My progress in one course, including the next lesson
+      responses:
+        '200': { description: Progress summary }
+  /api/me/progress:
+    get:
+      tags: [Learning]
+      summary: My progress across all active enrolments
+      responses:
+        '200': { description: Aggregate progress }
+  /api/courses/{courseId}/quizzes:
+    parameters:
+      - { name: courseId, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [Assessment]
+      summary: Create a quiz (owning instructor or admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, questions]
+              properties:
+                title: { type: string }
+                passMarkPercent: { type: integer, minimum: 0, maximum: 100, default: 60 }
+                maxAttempts: { type: integer, minimum: 1, default: 3 }
+                questions:
+                  type: array
+                  items:
+                    type: object
+                    required: [prompt, options, correctIndex]
+                    properties:
+                      prompt: { type: string }
+                      options: { type: array, items: { type: string }, minItems: 2 }
+                      correctIndex: { type: integer, minimum: 0 }
+                      points: { type: integer, minimum: 1, default: 1 }
+                      explanation: { type: string }
+      responses:
+        '201': { description: Quiz created }
+  /api/quizzes/{quizId}:
+    parameters:
+      - { name: quizId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Assessment]
+      summary: Student view of a quiz (correct answers are never exposed)
+      responses:
+        '200': { description: Quiz without answer key }
+  /api/quizzes/{quizId}/submit:
+    parameters:
+      - { name: quizId, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [Assessment]
+      summary: Submit answers for automatic grading
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [answers]
+              properties:
+                answers:
+                  type: array
+                  items: { type: integer, nullable: true }
+                  description: Selected option index per question, in order
+      responses:
+        '201': { description: Graded attempt with per-question breakdown }
+        '400': { description: Attempt limit reached }
+  /api/courses/{courseId}/assignments:
+    parameters:
+      - { name: courseId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Assessment]
+      summary: List assignments for a course
+      responses:
+        '200': { description: Assignment list }
+    post:
+      tags: [Assessment]
+      summary: Create an assignment (owning instructor or admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, instructions, dueAt]
+              properties:
+                title: { type: string }
+                instructions: { type: string }
+                dueAt: { type: string, format: date-time }
+                maxScore: { type: integer, minimum: 1, default: 100 }
+      responses:
+        '201': { description: Assignment created }
+  /api/assignments/{assignmentId}/submit:
+    parameters:
+      - { name: assignmentId, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [Assessment]
+      summary: Submit or resubmit assignment work (late submissions are flagged)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content: { type: string }
+      responses:
+        '201': { description: Submission recorded }
+  /api/submissions/{submissionId}/grade:
+    parameters:
+      - { name: submissionId, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [Assessment]
+      summary: Grade a submission (owning instructor or admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [score]
+              properties:
+                score: { type: number, minimum: 0 }
+                feedback: { type: string }
+      responses:
+        '200': { description: Graded submission }
+  /api/me/courses/{courseId}/certificate-eligibility:
+    parameters:
+      - { name: courseId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Learning]
+      summary: Check certificate eligibility with explicit reasons
+      responses:
+        '200': { description: Eligibility result }
+  /api/me/courses/{courseId}/certificate:
+    parameters:
+      - { name: courseId, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [Learning]
+      summary: Issue my certificate when eligible (idempotent)
+      responses:
+        '201': { description: Certificate with verification code }
+        '400': { description: Not yet eligible, with reasons }
+  /api/me/certificates:
+    get:
+      tags: [Learning]
+      summary: My certificates
+      responses:
+        '200': { description: Certificate list }
+  /api/certificates/verify/{code}:
+    parameters:
+      - { name: code, in: path, required: true, schema: { type: string }, example: LMS-1A2B-3C4D-5E6F }
+    get:
+      tags: [Learning]
+      summary: Publicly verify a certificate code
+      security: []
+      responses:
+        '200': { description: Validity result }
+  /api/courses/{courseId}/discussion:
+    parameters:
+      - { name: courseId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Learning]
+      summary: Discussion threads with replies
+      responses:
+        '200': { description: Thread list }
+    post:
+      tags: [Learning]
+      summary: Post or reply (enrolled students, instructor, admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, body]
+              properties:
+                title: { type: string }
+                body: { type: string }
+                parentId: { type: string, nullable: true }
+      responses:
+        '201': { description: Post created }
+  /api/discussion/{postId}:
+    parameters:
+      - { name: postId, in: path, required: true, schema: { type: string } }
+    delete:
+      tags: [Learning]
+      summary: Delete a post (author, instructor or admin)
+      responses:
+        '200': { description: Deleted }
+  /api/me/notifications:
+    get:
+      tags: [Learning]
+      summary: My notifications and unread count
+      parameters:
+        - { name: unreadOnly, in: query, schema: { type: boolean } }
+      responses:
+        '200': { description: Notification list }
+  /api/me/notifications/{notificationId}/read:
+    parameters:
+      - { name: notificationId, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [Learning]
+      summary: Mark one notification as read
+      responses:
+        '200': { description: Updated notification }
+  /api/me/notifications/read-all:
+    post:
+      tags: [Learning]
+      summary: Mark all notifications as read
+      responses:
+        '200': { description: Number updated }
+  /api/admin/analytics/overview:
+    get:
+      tags: [Admin]
+      summary: Platform-wide analytics (admin only)
+      responses:
+        '200': { description: Overview metrics }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/admin/analytics/courses/{courseId}:
+    parameters:
+      - { name: courseId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Admin]
+      summary: Per-course analytics (owning instructor or admin)
+      responses:
+        '200': { description: Course metrics }
+  /api/admin/analytics/instructors/{instructorId}:
+    parameters:
+      - { name: instructorId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Admin]
+      summary: Per-instructor analytics
+      responses:
+        '200': { description: Instructor metrics }
+  /api/courses/{courseId}/students:
+    parameters:
+      - { name: courseId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Admin]
+      summary: Students enrolled in a course (instructor or admin)
+      responses:
+        '200': { description: Student list }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    CourseInput:
+      type: object
+      properties:
+        title: { type: string, example: IT Support Fundamentals }
+        slug: { type: string, example: it-support-fundamentals }
+        description: { type: string }
+        category: { type: string, example: IT Support }
+        level: { type: string, enum: [beginner, intermediate, advanced, all-levels] }
+        estimatedHours: { type: number, minimum: 0 }
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string, example: VALIDATION_ERROR }
+            message: { type: string }
+            details: { type: array, items: { type: string } }
+  responses:
+    BadRequest:
+      description: Validation error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: Authentication required or token invalid
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Role or ownership check failed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Learner dashboard mockup</title>
+  <desc id="desc">Original UI mockup of the learner dashboard with course progress, certificates and notifications. Sample data is synthetic.</desc>
+  <rect width="1200" height="720" fill="#eef3f8"/>
+  <g font-family="Segoe UI, Inter, Arial, sans-serif" fill="#14213d">
+    <rect x="70" y="50" width="1060" height="620" rx="22" fill="#ffffff"/>
+    <path d="M70 72 a22 22 0 0 1 22 -22 h1016 a22 22 0 0 1 22 22 v46 H70 Z" fill="#0f2a4a"/>
+    <circle cx="112" cy="84" r="8" fill="#f87171"/>
+    <circle cx="140" cy="84" r="8" fill="#fbbf24"/>
+    <circle cx="168" cy="84" r="8" fill="#34d399"/>
+    <text x="205" y="92" font-size="19" font-weight="700" fill="#ffffff">LearnHub LMS</text>
+    <text x="470" y="92" font-size="16" fill="#cfe2f2">Dashboard</text>
+    <text x="600" y="92" font-size="16" fill="#cfe2f2">Course catalogue</text>
+    <text x="880" y="92" font-size="16" fill="#ffffff">Demo Student (synthetic)</text>
+
+    <text x="120" y="176" font-size="32" font-weight="700">Your learning dashboard</text>
+    <text x="120" y="208" font-size="17" fill="#52657d">Pick up where you left off, check certificates and read notifications.</text>
+
+    <rect x="120" y="244" width="470" height="205" rx="16" fill="#ffffff" stroke="#dde5ef" stroke-width="2"/>
+    <text x="150" y="284" font-size="14" font-weight="700" letter-spacing="1.5" fill="#0e7c86">CYBERSECURITY · BEGINNER</text>
+    <text x="150" y="318" font-size="23" font-weight="700">Cybersecurity Foundations</text>
+    <text x="150" y="348" font-size="16" fill="#52657d">Threats, controls, identity and incident basics.</text>
+    <rect x="150" y="374" width="360" height="12" rx="6" fill="#e2eaf2"/>
+    <rect x="150" y="374" width="240" height="12" rx="6" fill="#0e7c86"/>
+    <text x="150" y="414" font-size="15">Your progress</text>
+    <text x="522" y="414" font-size="15" font-weight="700" fill="#0e7c86">67%</text>
+
+    <rect x="626" y="244" width="454" height="205" rx="16" fill="#ffffff" stroke="#dde5ef" stroke-width="2"/>
+    <text x="656" y="284" font-size="14" font-weight="700" letter-spacing="1.5" fill="#0e7c86">NETWORKING · BEGINNER</text>
+    <text x="656" y="318" font-size="23" font-weight="700">Networking Essentials</text>
+    <text x="656" y="348" font-size="16" fill="#52657d">TCP/IP, DNS, routing and troubleshooting.</text>
+    <rect x="656" y="374" width="344" height="12" rx="6" fill="#e2eaf2"/>
+    <rect x="656" y="374" width="86" height="12" rx="6" fill="#38bdf8"/>
+    <text x="656" y="414" font-size="15">Your progress</text>
+    <text x="1012" y="414" font-size="15" font-weight="700" fill="#0284c7">25%</text>
+
+    <rect x="120" y="484" width="470" height="136" rx="16" fill="#f6f9fc" stroke="#dde5ef" stroke-width="2"/>
+    <text x="150" y="526" font-size="20" font-weight="700">Certificates</text>
+    <text x="150" y="558" font-size="16" fill="#52657d">Complete every lesson and pass the quiz</text>
+    <text x="150" y="584" font-size="16" fill="#52657d">to earn a verifiable certificate.</text>
+
+    <rect x="626" y="484" width="454" height="136" rx="16" fill="#f6f9fc" stroke="#dde5ef" stroke-width="2"/>
+    <text x="656" y="526" font-size="20" font-weight="700">Recent notifications</text>
+    <circle cx="672" cy="556" r="6" fill="#0e7c86"/>
+    <text x="692" y="562" font-size="16">Enrolment confirmed — Cybersecurity</text>
+    <circle cx="672" cy="590" r="6" fill="#38bdf8"/>
+    <text x="692" y="596" font-size="16">Quiz result available — 100%</text>
+  </g>
+</svg>

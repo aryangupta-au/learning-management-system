@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Learning Management System architecture</title>
+  <desc id="desc">React frontend calls a layered Node.js API backed by an in-memory demo store and a PostgreSQL schema.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0e7c86"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="640" fill="#f6f8fb"/>
+  <g font-family="Segoe UI, Inter, Arial, sans-serif" fill="#14213d">
+    <text x="60" y="62" font-size="34" font-weight="700">System architecture</text>
+    <text x="60" y="94" font-size="18" fill="#52657d">Layered API: routes → controllers → services → store. Business rules live in services and are unit-tested directly.</text>
+
+    <rect x="60" y="150" width="230" height="150" rx="16" fill="#0f2a4a"/>
+    <text x="88" y="196" font-size="21" font-weight="700" fill="#ffffff">React + TypeScript</text>
+    <text x="88" y="226" font-size="16" fill="#cfe2f2">Dashboard · catalogue</text>
+    <text x="88" y="252" font-size="16" fill="#cfe2f2">Course detail · quiz page</text>
+    <text x="88" y="278" font-size="16" fill="#cfe2f2">Typed API client</text>
+
+    <rect x="380" y="130" width="470" height="330" rx="18" fill="#ffffff" stroke="#cfdce9" stroke-width="2"/>
+    <text x="412" y="172" font-size="22" font-weight="700">Node.js API (standard library only)</text>
+
+    <rect x="412" y="196" width="406" height="52" rx="10" fill="#e8f4f6"/>
+    <text x="436" y="229" font-size="17" font-weight="600">Routes + auth middleware + RBAC</text>
+
+    <rect x="412" y="262" width="406" height="52" rx="10" fill="#e8f4f6"/>
+    <text x="436" y="295" font-size="17" font-weight="600">Controllers (HTTP in / out)</text>
+
+    <rect x="412" y="328" width="406" height="86" rx="10" fill="#eaf0f8"/>
+    <text x="436" y="358" font-size="17" font-weight="600">Services (business rules)</text>
+    <text x="436" y="386" font-size="15" fill="#52657d">Auth · courses · enrolments · progress · quizzes</text>
+    <text x="436" y="406" font-size="15" fill="#52657d">Assignments · certificates · analytics</text>
+
+    <rect x="930" y="150" width="215" height="130" rx="16" fill="#ffffff" stroke="#cfdce9" stroke-width="2"/>
+    <text x="956" y="194" font-size="19" font-weight="700">In-memory store</text>
+    <text x="956" y="224" font-size="15" fill="#52657d">Runnable demo data</text>
+    <text x="956" y="248" font-size="15" fill="#52657d">Synthetic seed users</text>
+
+    <rect x="930" y="320" width="215" height="140" rx="16" fill="#0e7c86"/>
+    <text x="956" y="364" font-size="19" font-weight="700" fill="#ffffff">PostgreSQL</text>
+    <text x="956" y="394" font-size="15" fill="#d9f2f0">Schema + migrations</text>
+    <text x="956" y="418" font-size="15" fill="#d9f2f0">Constraints + indexes</text>
+    <text x="956" y="442" font-size="15" fill="#d9f2f0">docker-compose service</text>
+
+    <path d="M290 225 L372 225" stroke="#0e7c86" stroke-width="4" marker-end="url(#arrow)"/>
+    <text x="296" y="208" font-size="14" fill="#52657d">REST + Bearer token</text>
+    <path d="M850 215 L922 215" stroke="#0e7c86" stroke-width="4" marker-end="url(#arrow)"/>
+    <path d="M850 390 L922 390" stroke="#0e7c86" stroke-width="4" stroke-dasharray="8 6" marker-end="url(#arrow)"/>
+    <text x="852" y="372" font-size="14" fill="#52657d">repository layer (planned)</text>
+
+    <rect x="60" y="510" width="1080" height="76" rx="14" fill="#ffffff" stroke="#cfdce9" stroke-width="2"/>
+    <text x="92" y="544" font-size="17" font-weight="700">Cross-cutting</text>
+    <text x="92" y="570" font-size="16" fill="#52657d">scrypt password hashing · HMAC tokens · validation · typed errors · OpenAPI · Docker · GitHub Actions CI · node:test suite</text>
+  </g>
+</svg>

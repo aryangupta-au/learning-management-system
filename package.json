@@ -1,0 +1,27 @@
+{
+  "author": "Aryan Gupta",
+  "description": "Company-grade learning management system: Node.js API, React/TypeScript frontend source, PostgreSQL schema, Docker and CI.",
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "lms",
+    "education",
+    "e-learning",
+    "nodejs",
+    "react",
+    "typescript",
+    "postgresql"
+  ],
+  "license": "MIT",
+  "main": "src/server.js",
+  "name": "learning-management-system",
+  "private": true,
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "type": "commonjs",
+  "version": "1.0.0"
+}
